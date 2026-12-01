@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>&#8203;</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0078d7; color: #fff; cursor: none; overflow: hidden;
+    font-family: "Segoe UI Light", "Segoe UI", system-ui, sans-serif; user-select: none; }
+  main { position: absolute; top: 12vh; left: 10vw; right: 10vw; }
+  .sad { font-size: 9rem; line-height: 1; margin: 0 0 2rem; }
+  p { font-size: 1.6rem; margin: 0 0 1.5rem; max-width: 52rem; }
+  .row { display: flex; gap: 1.2rem; margin-top: 2.5rem; font-size: .95rem; }
+  canvas { width: 6.5rem; height: 6.5rem; background: #fff; image-rendering: pixelated; }
+  .row p { font-size: .95rem; margin: 0 0 .8rem; }
+</style>
+</head>
+<body>
+<main>
+  <div class="sad">:(</div>
+  <p>Votre ordinateur a rencontré un problème et doit redémarrer. Nous collectons simplement des informations relatives aux erreurs, puis nous allons redémarrer l'ordinateur.</p>
+  <p><span id="pct">0</span>% effectué</p>
+  <div class="row">
+    <canvas id="qr" width="25" height="25"></canvas>
+    <div>
+      <p>Pour plus d'informations sur ce problème et sur les correctifs possibles, visitez https://www.windows.com/stopcode</p>
+      <p>Si vous appelez un support technique, donnez-lui les informations suivantes :<br>Code d'arrêt : CRITICAL_PROCESS_DIED</p>
+    </div>
+  </div>
+</main>
+<script>
+  // Faux QR : modules aléatoires + les 3 carrés de repère
+  const c = document.getElementById('qr').getContext('2d');
+  c.fillStyle = '#0078d7';
+  for (let y = 1; y < 24; y++) for (let x = 1; x < 24; x++) if (Math.random() < .5) c.fillRect(x, y, 1, 1);
+  for (const [x, y] of [[1, 1], [17, 1], [1, 17]]) {
+    c.fillStyle = '#fff'; c.fillRect(x - 1, y - 1, 9, 9);
+    c.fillStyle = '#0078d7'; c.fillRect(x, y, 7, 7);
+    c.fillStyle = '#fff'; c.fillRect(x + 1, y + 1, 5, 5);
+    c.fillStyle = '#0078d7'; c.fillRect(x + 2, y + 2, 3, 3);
+  }
+
+  // Pourcentage qui monte lentement et bloque à 100
+  let pct = 0;
+  const t = setInterval(() => {
+    pct = Math.min(100, pct + Math.floor(Math.random() * 4));
+    document.getElementById('pct').textContent = pct;
+    if (pct === 100) clearInterval(t);
+  }, 900);
+
+  // Le navigateur interdit le plein écran sans action de l'utilisateur : on le lance au premier clic / touche
+  const fs = () => document.documentElement.requestFullscreen?.().catch(() => {});
+  addEventListener('click', fs);
+  addEventListener('keydown', fs);
+</script>
+</body>
+</html>
