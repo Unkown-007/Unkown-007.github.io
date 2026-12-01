@@ -5,48 +5,61 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>&#8203;</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #0078d7; color: #fff; cursor: none; overflow: hidden;
-    font-family: "Segoe UI Light", "Segoe UI", system-ui, sans-serif; user-select: none; }
-  main { position: absolute; top: 12vh; left: 10vw; right: 10vw; }
-  .sad { font-size: 9rem; line-height: 1; margin: 0 0 2rem; }
-  p { font-size: 1.6rem; margin: 0 0 1.5rem; max-width: 52rem; }
-  .row { display: flex; gap: 1.2rem; margin-top: 2.5rem; font-size: .95rem; }
-  canvas { width: 6.5rem; height: 6.5rem; background: #fff; image-rendering: pixelated; }
-  .row p { font-size: .95rem; margin: 0 0 .8rem; }
+  html, body { margin: 0; height: 100%; background: #7a0000; color: #fff; overflow: hidden; user-select: none;
+    font-family: Consolas, "Courier New", monospace; }
+  .win { position: absolute; inset: 4vh 4vw; display: grid; grid-template-columns: 18rem 1fr; background: #8b0000;
+    border: 1px solid #400; box-shadow: 0 0 40px #000a; }
+  aside { padding: 1.5rem; display: flex; flex-direction: column; gap: 1.2rem; align-items: center; text-align: center; }
+  .lock { font-size: 7rem; line-height: 1; }
+  .timer { width: 100%; border: 1px solid #ffb3b3; padding: .7rem 0; }
+  .timer b { display: block; color: #ffeb3b; font-size: .85rem; margin-bottom: .4rem; }
+  .timer span { font-size: 2rem; letter-spacing: .1rem; }
+  section { background: #fff; color: #111; margin: 1rem 1rem 1rem 0; padding: 1.5rem 2rem; overflow: auto;
+    font-family: "Segoe UI", system-ui, sans-serif; }
+  h1 { margin: 0 0 1rem; color: #b00000; font-size: 1.8rem; }
+  h2 { font-size: 1.1rem; margin: 1.4rem 0 .4rem; }
+  .pay { display: flex; gap: 1rem; align-items: center; background: #f2f2f2; padding: .8rem 1rem; margin-top: 1rem;
+    font-family: Consolas, monospace; }
+  .pay strong { color: #b00000; font-size: 1.3rem; }
+  button { font: inherit; background: #b00000; color: #fff; border: 0; padding: .6rem 1.4rem; margin-top: 1rem; cursor: pointer; }
+  #msg { color: #b00000; margin-left: 1rem; }
+  #joke { display: none; position: fixed; inset: 0; background: #0b7a2b; color: #fff; place-items: center;
+    text-align: center; font: 2.5rem "Segoe UI", system-ui, sans-serif; }
 </style>
 </head>
 <body>
-<main>
-  <div class="sad">:(</div>
-  <p>Votre ordinateur a rencontré un problème et doit redémarrer. Nous collectons simplement des informations relatives aux erreurs, puis nous allons redémarrer l'ordinateur.</p>
-  <p><span id="pct">0</span>% effectué</p>
-  <div class="row">
-    <canvas id="qr" width="25" height="25"></canvas>
-    <div>
-      <p>Pour plus d'informations sur ce problème et sur les correctifs possibles, visitez https://www.windows.com/stopcode</p>
-      <p>Si vous appelez un support technique, donnez-lui les informations suivantes :<br>Code d'arrêt : CRITICAL_PROCESS_DIED</p>
-    </div>
-  </div>
-</main>
+<div class="win">
+  <aside>
+    <div class="lock">&#128274;</div>
+    <div class="timer"><b>Le montant sera doublé dans</b><span id="t1">--:--:--</span></div>
+    <div class="timer"><b>Vos fichiers seront supprimés dans</b><span id="t2">--:--:--</span></div>
+  </aside>
+  <section>
+    <h1>Oups, vos fichiers ont été chiffrés !</h1>
+    <h2>Que s'est-il passé ?</h2>
+    <p>Vos documents, photos, bases de données et autres fichiers importants ne sont plus accessibles : ils ont été chiffrés avec un algorithme AES-256 + RSA-4096. N'essayez pas de les renommer ou de les déchiffrer vous-même, vous les perdriez définitivement.</p>
+    <h2>Puis-je récupérer mes fichiers ?</h2>
+    <p>Oui. Vous seul pouvez obtenir la clé de déchiffrement. Si vous ne payez pas avant la fin du compte à rebours, la clé sera détruite et vos fichiers seront perdus pour toujours.</p>
+    <h2>Comment payer ?</h2>
+    <p>Envoyez l'équivalent en Bitcoin à l'adresse ci-dessous, puis cliquez sur « Vérifier le paiement ».</p>
+    <div class="pay"><span>Montant :</span><strong>0.05 BTC</strong></div>
+    <div class="pay"><span>Adresse :</span><span>bc1q-c3c1-n3st-pas-un3-vra1e-adr3ss3</span></div>
+    <button id="check">Vérifier le paiement</button><span id="msg"></span>
+  </section>
+</div>
+<div id="joke">&#128514; C'est une blague !<br>Aucun fichier n'a été touché.</div>
 <script>
-  // Faux QR : modules aléatoires + les 3 carrés de repère
-  const c = document.getElementById('qr').getContext('2d');
-  c.fillStyle = '#0078d7';
-  for (let y = 1; y < 24; y++) for (let x = 1; x < 24; x++) if (Math.random() < .5) c.fillRect(x, y, 1, 1);
-  for (const [x, y] of [[1, 1], [17, 1], [1, 17]]) {
-    c.fillStyle = '#fff'; c.fillRect(x - 1, y - 1, 9, 9);
-    c.fillStyle = '#0078d7'; c.fillRect(x, y, 7, 7);
-    c.fillStyle = '#fff'; c.fillRect(x + 1, y + 1, 5, 5);
-    c.fillStyle = '#0078d7'; c.fillRect(x + 2, y + 2, 3, 3);
-  }
+  // Comptes à rebours (3 j et 7 j)
+  const end1 = Date.now() + 3 * 864e5, end2 = Date.now() + 7 * 864e5;
+  const fmt = ms => { const s = Math.floor(ms / 1000), d = Math.floor(s / 86400);
+    return `${String(d).padStart(2, '0')}:${new Date(s * 1000).toISOString().slice(11, 19)}`; };
+  const tick = () => { t1.textContent = fmt(end1 - Date.now()); t2.textContent = fmt(end2 - Date.now()); };
+  tick(); setInterval(tick, 1000);
 
-  // Pourcentage qui monte lentement et bloque à 100
-  let pct = 0;
-  const t = setInterval(() => {
-    pct = Math.min(100, pct + Math.floor(Math.random() * 4));
-    document.getElementById('pct').textContent = pct;
-    if (pct === 100) clearInterval(t);
-  }, 900);
+  check.onclick = () => msg.textContent = 'Paiement non reçu. Réessayez plus tard.';
+
+  // Révélation automatique après 60 s, pour que la blague ne tourne pas à la vraie panique
+  setTimeout(() => joke.style.display = 'grid', 60000);
 
   // Le navigateur interdit le plein écran sans action de l'utilisateur : on le lance au moindre geste
   const fs = () => document.fullscreenElement || document.documentElement.requestFullscreen?.().catch(() => {});
