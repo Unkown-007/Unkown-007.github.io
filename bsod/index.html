@@ -48,10 +48,9 @@
     if (pct === 100) clearInterval(t);
   }, 900);
 
-  // Le navigateur interdit le plein écran sans action de l'utilisateur : on le lance au premier clic / touche
-  const fs = () => document.documentElement.requestFullscreen?.().catch(() => {});
-  addEventListener('click', fs);
-  addEventListener('keydown', fs);
+  // Le navigateur interdit le plein écran sans action de l'utilisateur : on le lance au moindre geste
+  const fs = () => document.fullscreenElement || document.documentElement.requestFullscreen?.().catch(() => {});
+  for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(ev, fs);
 </script>
 </body>
 </html>
